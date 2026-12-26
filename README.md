@@ -5,8 +5,8 @@ Interference is a local photo editor for Windows 11. Combine exposure and color 
 **[Download for Windows x64](https://github.com/gloomyweather/interference-desktop/releases/latest)** · [Build from source](#build-from-source) · [Release history](https://github.com/gloomyweather/interference-desktop/releases)
 
 <p align="center">
-  <img src="examples/umbrella.png" width="49%" alt="A figure under an umbrella, with monochrome stippling and horizontal streaks across the sky">
-  <img src="examples/character-art.png" width="49%" alt="A street scene rendered in rows of light and dark ASCII characters">
+  <img src="examples/sepia.png" width="49%" alt="A desk with a record collection and terminal display rendered in a limited sepia palette">
+  <img src="examples/green.png" width="49%" alt="A computer workstation rendered in four shades of green with a visible dither pattern">
 </p>
 
 ## Installation
@@ -32,6 +32,11 @@ Open a JPEG or PNG with **Ctrl+O**, drop it onto the editor, or paste it with **
 | **Lab** | Sort pixels, reduce colors, simulate datamoshing, render text, and emulate displays such as CRT and E-Ink. |
 
 To try character art, open **Adjust → Lab → Character Art**, choose **ASCII Art**, and adjust **Character Size**. Smaller characters preserve more detail. Use **Ctrl+Z** to undo and **Ctrl+Shift+Z** to redo.
+
+<p align="center">
+  <img src="examples/umbrella.png" width="49%" alt="A figure under an umbrella, with monochrome stippling and horizontal streaks across the sky">
+  <img src="examples/character-art.png" width="49%" alt="An outdoor scene rendered in rows of light and dark ASCII characters">
+</p>
 
 ### Saving and exporting
 
