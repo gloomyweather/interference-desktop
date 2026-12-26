@@ -1,0 +1,31 @@
+appId: studio.interference.editor
+publish: null
+directories:
+  output: release
+files:
+  - dist/**/*
+  - desktop-dist/*.cjs
+  - desktop/icon.ico
+  - "!node_modules/**/*"
+asar: true
+npmRebuild: false
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  grantFileProtocolExtraPrivileges: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  icon: desktop/icon.ico
+  executableName: Interference
+  target: nsis
+nsis:
+  oneClick: false
+  perMachine: false
+  packElevateHelper: false
+  differentialPackage: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  artifactName: Interference-Setup-${version}-${arch}.${ext}

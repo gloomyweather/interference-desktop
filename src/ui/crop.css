@@ -1,0 +1,121 @@
+.crop-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.crop-heading h2 {
+  flex: 1;
+}
+
+.crop-heading > button {
+  font-size: 11px;
+}
+
+.rotated-ratio {
+  font: 400 11px var(--font-mono);
+}
+
+.transforms {
+  display: grid;
+  grid-template-columns: 1fr 28px 28px;
+  margin-top: 10px;
+  gap: 6px;
+}
+
+.transforms button {
+  background: var(--bg-control);
+}
+
+.crop-layer, .crop-shade, .crop-shade > div, .crop-frame {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+
+.crop-layer, .crop-shade {
+  inset: 0;
+}
+
+.crop-layer {
+  container-type: size;
+}
+
+/* Clip the moving shadow to the image, leaving handles outside it reachable. */
+.crop-shade {
+  overflow: clip;
+}
+
+.crop-shade > div {
+  box-shadow: 0 0 0 100cqmax rgb(0 0 0 / 62%);
+}
+
+.crop-layer:has(.crop-move:active) .crop-shade > div {
+  will-change: transform;
+}
+
+.crop-frame {
+  /* Keep the same grid rasterisation when a drag starts or ends. */
+  will-change: transform;
+  outline: 1px solid white;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 50%);
+}
+
+.crop-frame::before, .crop-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0 33.333%;
+  border-inline: 1px solid rgb(255 255 255 / 62%);
+  filter: drop-shadow(0 1px 1px #0008);
+}
+
+.crop-frame::after {
+  inset: 33.333% 0;
+  border: none;
+  border-block: 1px solid rgb(255 255 255 / 62%);
+}
+
+.crop-frame button:enabled {
+  position: absolute;
+  padding: 0;
+  min-width: 0;
+  background: transparent;
+  border-radius: 0;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.crop-frame .crop-move:enabled {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: move;
+}
+
+.crop-frame .crop-handle:enabled {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  cursor: ns-resize;
+}
+
+.crop-handle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: white;
+  outline: 1px solid rgb(0 0 0 / 62%);
+}
+
+.crop-frame .crop-handle[data-handle~="left"] { left: 0; cursor: ew-resize; }
+.crop-frame .crop-handle[data-handle~="right"] { left: 100%; cursor: ew-resize; }
+.crop-frame .crop-handle[data-handle~="top"] { top: 0; }
+.crop-frame .crop-handle[data-handle~="bottom"] { top: 100%; }
+.crop-frame .crop-handle:is([data-handle="top left"], [data-handle="bottom right"]) { cursor: nwse-resize; }
+.crop-frame .crop-handle:is([data-handle="top right"], [data-handle="bottom left"]) { cursor: nesw-resize; }
+
+:root:not([data-pointer-focus]) .crop-frame button:focus-visible, .crop-handle:hover::after {
+  outline: 2px solid var(--accent-system);
+}

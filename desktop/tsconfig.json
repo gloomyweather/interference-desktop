@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "verbatimModuleSyntax": false,
+    "allowImportingTsExtensions": false,
+    "types": ["node"],
+    "rootDir": ".",
+    "outDir": "../desktop-dist",
+    "noEmit": false
+  },
+  "include": ["*.cts"]
+}

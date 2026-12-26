@@ -1,0 +1,42 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --bg-canvas: #000;
+  --bg-panel: #000;
+  --bg-elevated: #0d0d0d;
+  --bg-hud: rgb(12 12 12 / 78%);
+  --bg-control: rgb(255 255 255 / 6%);
+  --bg-control-hover: rgb(255 255 255 / 11%);
+  --bg-control-active: rgb(255 255 255 / 18%);
+
+  --border-subtle: rgb(255 255 255 / 8%);
+  --border-hud: rgb(255 255 255 / 10%);
+  --border-active: rgb(255 255 255 / 30%);
+  --border-canvas: rgb(255 255 255 / 6%);
+
+  --text-primary: #fff;
+  --text-secondary: rgb(255 255 255 / 54%);
+  --text-muted: rgb(255 255 255 / 26%);
+  --accent-primary: #fff;
+  --accent-inverse: #000;
+  --accent-system: #3b82f6;
+  --accent-danger: #ff453a;
+
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-small: 4px;
+  --radius-button: 6px;
+  --radius-dialog: 8px;
+  --radius-pill: 999px;
+}

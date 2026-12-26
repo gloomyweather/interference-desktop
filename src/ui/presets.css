@@ -1,0 +1,77 @@
+.presets h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 12px var(--font-ui);
+}
+
+.presets h2 svg {
+  width: 15px;
+  height: 15px;
+}
+
+.presets .selection-chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.presets button, .presets bdi, .preset-dialog bdi {
+  overflow-wrap: anywhere;
+}
+
+.presets bdi, .preset-dialog bdi {
+  white-space: pre-wrap;
+}
+
+.presets .preset-wide {
+  width: 100%;
+  margin-top: 10px;
+  background: var(--bg-control);
+  font-size: 11px;
+}
+
+.presets p {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+
+.preset-preview {
+  background: var(--bg-elevated);
+}
+
+.preset-preview .apply:enabled {
+  background: var(--bg-control-active);
+  border-color: var(--border-active);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.preset-preview .apply:enabled:hover {
+  background: var(--bg-control-hover);
+}
+
+.presets select, .preset-dialog input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-small);
+  background: var(--bg-control);
+  color-scheme: dark;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.presets select {
+  margin-top: 10px;
+}
+
+.preset-dialog form {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.preset-dialog [role=alert] {
+  color: var(--accent-danger);
+}

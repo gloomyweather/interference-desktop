@@ -1,0 +1,101 @@
+.retouch-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.retouch-heading svg {
+  width: 15px;
+  height: 15px;
+}
+
+.retouch-panel .selection-chips {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.retouch-masks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.retouch-masks select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-small);
+  padding: 0 6px;
+  color-scheme: dark;
+  color: var(--text-primary);
+  background: var(--bg-control);
+  font: inherit;
+}
+
+button.retouch-source {
+  background: var(--bg-control);
+}
+
+.retouch-source[aria-pressed=true] {
+  box-shadow: inset 0 0 0 1px var(--border-active);
+}
+
+.retouch-hint {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+}
+
+.retouch-layer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  cursor: crosshair;
+}
+
+.retouch-preview {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.retouch-mask {
+  fill: color-mix(in srgb, var(--accent-system) 25%, transparent);
+}
+
+.retouch-outline, .retouch-cursor {
+  fill: none;
+  stroke: white;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 1px black);
+}
+
+.retouch-donor, button.retouch-handle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.retouch-donor {
+  color: white;
+  font: 600 18px var(--font-mono);
+  text-shadow: 0 0 2px black;
+  pointer-events: none;
+}
+
+button.retouch-handle {
+  height: 14px;
+  min-width: 14px;
+  padding: 0;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--bg-control);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 60%);
+  cursor: nwse-resize;
+}
+
+button.retouch-handle[data-move=true] {
+  cursor: move;
+}
