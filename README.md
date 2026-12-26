@@ -2,12 +2,9 @@
 
 Interference is a local photo editor for Windows 11. Combine exposure and color adjustments with dithering, pixel sorting, character art, and display emulation. The editor processes images on your device and works offline.
 
-**[Download for Windows x64](https://github.com/gloomyweather/interference-desktop/releases/latest)** · [Build from source](#build-from-source) · [Release history](https://github.com/gloomyweather/interference-desktop/releases)
+**[Download for Windows x64](https://github.com/gloomyweather/interference-desktop/releases/latest)** · [Build from source](#build-from-source) · [Examples](#examples)
 
-<p align="center">
-  <img src="examples/sepia.png" width="49%" alt="A desk with a record collection and terminal display rendered in a limited sepia palette">
-  <img src="examples/green.png" width="49%" alt="A computer workstation rendered in four shades of green with a visible dither pattern">
-</p>
+![Interference on Windows with a mountain landscape, histogram, and tone controls](examples/workspace.png)
 
 ## Installation
 
@@ -33,11 +30,6 @@ Open a JPEG or PNG with **Ctrl+O**, drop it onto the editor, or paste it with **
 
 To try character art, open **Adjust → Lab → Character Art**, choose **ASCII Art**, and adjust **Character Size**. Smaller characters preserve more detail. Use **Ctrl+Z** to undo and **Ctrl+Shift+Z** to redo.
 
-<p align="center">
-  <img src="examples/umbrella.png" width="49%" alt="A figure under an umbrella, with monochrome stippling and horizontal streaks across the sky">
-  <img src="examples/character-art.png" width="49%" alt="An outdoor scene rendered in rows of light and dark ASCII characters">
-</p>
-
 ### Saving and exporting
 
 Press **Ctrl+E** to open **Export**.
@@ -46,6 +38,18 @@ Press **Ctrl+E** to open **Export**.
 - **Save as Copy** writes a new image at the selected dimensions. PNG preserves transparency. JPEG uses a white background and offers adjustable quality.
 
 The Windows app and browser store edits and presets separately. Uninstalling the app leaves its profile in `%APPDATA%\Interference`. Deleting that profile or clearing browser site data removes the corresponding edits and presets.
+
+## Examples
+
+<p align="center">
+  <img src="examples/sepia.png" width="49%" alt="A desk with a record collection and terminal display rendered in a limited sepia palette">
+  <img src="examples/green.png" width="49%" alt="A computer workstation rendered in four shades of green with a visible dither pattern">
+</p>
+
+<p align="center">
+  <img src="examples/umbrella.png" width="49%" alt="A figure under an umbrella, with monochrome stippling and horizontal streaks across the sky">
+  <img src="examples/character-art.png" width="49%" alt="An outdoor scene rendered in rows of light and dark ASCII characters">
+</p>
 
 ## Build from source
 
