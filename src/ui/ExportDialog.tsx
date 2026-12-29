@@ -163,7 +163,7 @@ export function ExportDialog({ action, photo, saved, editor, onExport, onSaved, 
               : saved ? 'Save edits in this browser. Reopen the original to continue editing.' : 'Saved edits are unavailable in this browser.'}</span>
           </div> : <div>{sharing
             ? 'Prepare an edited copy, then choose an app in the system share sheet.'
-            : window.desktop ? 'Use Save as Copy, then share the file from Windows Explorer.'
+            : window.desktop ? 'Use Save as Copy, then share the file from your file manager.'
               : 'File sharing is unavailable in this browser. Use Save as Copy, then share the downloaded file.'}</div>}
           {error && <div ref={message} tabIndex={0} role="alert">{error}</div>}
           <bdi tabIndex={0} title={name}>{name}</bdi>

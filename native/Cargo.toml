@@ -1,0 +1,32 @@
+[package]
+name = "interference"
+version = "0.2.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+eframe = { version = "0.32.3", default-features = false, features = ["default_fonts", "glow", "x11", "wayland", "persistence", "accesskit"] }
+moxcms = "0.8.2"
+rusty-leveldb = "4.0.2"
+snap = "1"
+serde_v8vs = "0.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "rayon"] }
+arboard = "3.5"
+rayon = "1.10"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+sha2 = "0.10"
+directories = "6"
+tempfile = "3"
+kamadak-exif = "0.6"
+rfd = "0.15"
+fs2 = "0.4"
+anyhow = "1"
+notify = { version = "8", default-features = false }
+fast_image_resize = { version = "6", default-features = false, features = ["rayon", "only_u8x4"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+strip = true

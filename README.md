@@ -1,20 +1,33 @@
 # Interference
 
-Interference is a local photo editor for Windows 11. Combine exposure and color adjustments with dithering, pixel sorting, character art, and display emulation. The editor processes images on your device and works offline.
+Interference is an offline photo editor for Windows 11 and Linux. Combine exposure and color adjustments with dithering, pixel sorting, character art, and display emulation. The native Rust app processes images on your device.
 
-**[Download for Windows x64](https://github.com/gloomyweather/interference-desktop/releases/latest)** · [Build from source](#build-from-source) · [Examples](#examples)
+**[Download 0.2.0](https://github.com/gloomyweather/interference-desktop/releases/tag/v0.2.0)** · [Try the effects](https://interference-ex3.pages.dev/) · [Build from source](#build-from-source) · [Examples](#examples)
 
 ![Interference on Windows with a mountain landscape, histogram, and tone controls](examples/workspace.png)
 
 ## Installation
 
-Download `Interference-Setup-0.1.0-x64.exe` from the [release page](https://github.com/gloomyweather/interference-desktop/releases/tag/v0.1.0) and run it to install for your Windows account. The installer includes the runtime.
+| Platform | Download | How to start |
+| --- | --- | --- |
+| Windows 11 x64 | [Installer](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference-Setup-0.2.0-x64.exe) | Run the installer for your account, then open Interference from Start. |
+| Windows 11 x64 | [Standalone EXE](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference.exe) | Run the executable directly. |
+| Debian or Ubuntu amd64 | [DEB](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/interference_0.2.0_amd64.deb) | Run `sudo apt install ./interference_0.2.0_amd64.deb` in the download folder. |
+| Linux x86_64 | [AppImage](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference-0.2.0-x86_64.AppImage) | Run `chmod +x Interference-0.2.0-x86_64.AppImage`, then `./Interference-0.2.0-x86_64.AppImage`. |
 
-This release is **unsigned**. Windows may display an unknown publisher warning. To check the download, run the following command in PowerShell from the download folder and compare the result with the SHA-256 digest on the release page.
+The packages are **unsigned**. Windows may display an unknown publisher warning. Check your download against [SHA256SUMS.txt](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/SHA256SUMS.txt) with `sha256sum` on Linux or PowerShell on Windows.
 
 ```powershell
-Get-FileHash .\Interference-Setup-0.1.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Interference-Setup-0.2.0-x64.exe -Algorithm SHA256
 ```
+
+Linux needs glibc 2.31 or newer, OpenGL, X11 or Wayland, and a desktop portal or Zenity for file dialogs. Without FUSE, run `APPIMAGE_EXTRACT_AND_RUN=1 ./Interference-0.2.0-x86_64.AppImage`.
+
+### Moving from 0.1.0
+
+Close the old app. In 0.2.0 press **Alt+F → Import Electron profile…** and select the folder containing `IndexedDB` or `Local Storage`. The usual location is `%APPDATA%\Interference` on Windows or `~/.config/Interference` on Linux. Check the import summary and reopen the same original image.
+
+Import skips existing documents and presets with the same name. Keep the old profile and original photos until you have checked your edits. Some records, including external blobs, may be skipped. The [previous release](https://github.com/gloomyweather/interference-desktop/releases/tag/v0.1.0) remains available.
 
 ## Editing a photo
 
@@ -37,7 +50,7 @@ Press **Ctrl+E** to open **Export**.
 - **Save** stores the edit settings locally. Keep the original file and reopen it in the same profile to continue editing. The editor matches the file by its contents.
 - **Save as Copy** writes a new image at the selected dimensions. PNG preserves transparency. JPEG uses a white background and offers adjustable quality.
 
-The Windows app and browser store edits and presets separately. Uninstalling the app leaves its profile in `%APPDATA%\Interference`. Deleting that profile or clearing browser site data removes the corresponding edits and presets.
+Desktop and browser profiles are separate. The native profile lives in `%LOCALAPPDATA%\Interference\InterferenceNative\data` on Windows and `$XDG_DATA_HOME/interferencenative` (usually `~/.local/share/interferencenative`) on Linux. Uninstalling the app keeps this profile.
 
 ## Examples
 
@@ -53,20 +66,20 @@ The Windows app and browser store edits and presets separately. Uninstalling the
 
 ## Build from source
 
-Use Node.js 26.15.1 and npm 11.21.3. Windows packaging requires Windows 11 x64.
+Use stable Rust with edition 2024 support, tested with Rust 1.101.0. On Windows install the MSVC build tools and Windows SDK. On Linux install a C toolchain, pkg-config and libxkbcommon development headers.
 
 ```sh
-npm ci
-npm run desktop
+cargo run --manifest-path native/Cargo.toml --release --locked
+cargo test --manifest-path native/Cargo.toml --release --locked
 ```
 
-For browser development, run `npm run dev` and open the local address printed by Vite. Both versions use the same React and TypeScript editor. Canvas 2D and Web Workers handle rendering.
+The desktop application is built from [native/](native/). The older Electron files in `desktop/` are retained for reference. The browser editor uses React, TypeScript, Canvas 2D and Web Workers. For browser development use Node.js 26.15.1, npm 11.21.3, `npm ci` and `npm run dev`.
 
 | Command | Result |
 | --- | --- |
-| `npm run build` | Type-check both projects and build the browser app in `dist/`. |
-| `npm run win:dir` | Build the unpacked Windows app in `release/win-unpacked/`. |
-| `npm run win` | Build the Windows app and the x64 installer in `release/`. |
+| `npm run build` | Type-check and build the browser editor in `dist/`. |
+| `.\native\packaging\windows.ps1` | Build the Windows executable and installer with NSIS 3. |
+| `bash native/packaging/linux.sh` | Build DEB and AppImage with GCC, binutils, curl, dpkg-deb, desktop-file-utils and squashfs-tools with zstd. |
 
 ### Tests
 
@@ -75,8 +88,8 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-On Windows, run `npm run test:desktop` to test the development app or `npm run test:win` after packaging. These tests use a temporary profile, synthetic images, and native file dialogs. Leave the desktop unlocked while they run.
+Packages are written to `release/native/`. Run `bash native/tests/linux.sh` for the X11 checks with Xvfb, Openbox, xdotool, xclip, Zenity and ImageMagick 7. Use `--accessibility` with python3-dbus and AT-SPI. Run `.\native\tests\installer.ps1` in a Windows test account without an existing native installation.
 
 ## Third-party notices
 
-[License texts](public/licenses/) cover the bundled fonts, icons, and JavaScript libraries. The Windows distribution also includes the Electron and Chromium notices.
+[Desktop notices](native/THIRD-PARTY-NOTICES.txt) cover Rust dependencies, icons and fonts. [Browser notices](public/licenses/) cover the web editor.
