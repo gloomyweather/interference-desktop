@@ -623,3 +623,44 @@ fn migrate_electron() -> anyhow::Result<()> {
     assert!(status.contains("Skipped 2 existing"), "{status}");
     Ok(())
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn running_editor_receives_activation() -> anyhow::Result<()> {
+    let profile = tempfile::tempdir()?;
+    let (send, receive) = std::sync::mpsc::channel();
+    let _watcher = files::watch_requests(profile.path(), move || {
+        let _ = send.send(());
+    })?;
+    let file = profile.path().join("Фото 1.jpeg");
+    files::activate(profile.path(), Some(file.clone()))?;
+    receive.recv_timeout(std::time::Duration::from_secs(5))?;
+    assert_eq!(files::requests(profile.path())?, vec![Some(file)]);
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+#[ignore = "copy the synthetic sample one.png in Finder first"]
+fn finder_paste_opens_the_file() -> anyhow::Result<()> {
+    let source =
+        std::path::PathBuf::from(std::env::var("INTERFERENCE_PAIRS")?).join("sample one.png");
+    anyhow::ensure!(
+        arboard::Clipboard::new()?.get().file_list()? == std::slice::from_ref(&source),
+        "Copy the synthetic sample one.png in Finder first"
+    );
+    let dir = tempfile::tempdir()?;
+    let pasted = files::open(Input::Clipboard, dir.path())?;
+    let from_disk = files::open(Input::File(source), dir.path())?;
+    assert_eq!(pasted.size(), [816, 544]);
+    assert_eq!(pasted.key, from_disk.key);
+    assert_eq!(pasted.image, from_disk.image);
+    let mut edits = Edits::default();
+    edits.tone.exposure = 1.;
+    let preview = render(&pasted.preview, &edits, pasted.size(), false);
+    assert_eq!(
+        format!("{:x}", Sha256::digest(preview.as_raw())),
+        "8285b18f878605405b4bfd62960bfe22073e74b9a7793a9ea6045549eaea4bb7"
+    );
+    Ok(())
+}

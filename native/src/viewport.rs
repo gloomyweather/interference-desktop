@@ -532,7 +532,7 @@ impl View {
             && let Some(p) = res.hover_pos()
         {
             ui.ctx().set_cursor_icon(CursorIcon::Crosshair);
-            if panels.brush.tool % 2 == 0 {
+            if panels.brush.tool.is_multiple_of(2) {
                 painter.circle_stroke(
                     p,
                     panels.brush.diameter as f32 * r.width() / w as f32 / 2.,

@@ -22,7 +22,7 @@ kamadak-exif = "0.6"
 rfd = "0.15"
 fs2 = "0.4"
 anyhow = "1"
-notify = { version = "8", default-features = false }
+notify = "8"
 fast_image_resize = { version = "6", default-features = false, features = ["rayon", "only_u8x4"] }
 
 [build-dependencies]
@@ -30,3 +30,6 @@ winresource = "0.1"
 
 [profile.release]
 strip = true
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1"

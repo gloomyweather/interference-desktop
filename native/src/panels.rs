@@ -525,7 +525,7 @@ impl Panels {
                 },
             )
         }
-        if tool % 2 == 0 {
+        if tool.is_multiple_of(2) {
             slider(ui, "Brush Size", &mut self.brush.diameter, 1., 512., 24.);
             slider(ui, "Feather", &mut self.brush.feather, 0., 100., 50.);
         }

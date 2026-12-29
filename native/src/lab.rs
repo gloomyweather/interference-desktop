@@ -352,7 +352,7 @@ fn lines(img: &mut RgbaImage, l: &Lab, sort: bool) {
             let k = ((1. + (random(i, l.seed as u32) * (len / 2) as f64).floor()) * l.intensity
                 / 100.)
                 .round() as usize;
-            if l.direction % 2 == 0 {
+            if l.direction.is_multiple_of(2) {
                 row.rotate_right(k)
             } else {
                 row.rotate_left(k)

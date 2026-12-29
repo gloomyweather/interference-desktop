@@ -5,6 +5,8 @@ mod display;
 mod files;
 mod lab;
 mod legacy;
+#[cfg(target_os = "macos")]
+mod macos;
 mod model;
 mod panels;
 mod render;
@@ -62,6 +64,8 @@ fn launch() -> anyhow::Result<()> {
             .with_drag_and_drop(true),
         ..Default::default()
     };
+    #[cfg(target_os = "macos")]
+    macos::prepare();
     let result = eframe::run_native(
         "Interference",
         options,

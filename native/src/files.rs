@@ -196,7 +196,24 @@ pub fn open(input: Input, dir: &Path) -> Result<Photo> {
             )
         }
         Input::Clipboard => {
-            let clip = arboard::Clipboard::new()?.get_image()?.to_owned_img();
+            let mut clipboard = arboard::Clipboard::new()?;
+            // Finder also publishes a TIFF icon. Prefer the actual document,
+            // retaining its ICC profile, edit key and overwrite protection.
+            #[cfg(target_os = "macos")]
+            if let Ok(files) = clipboard.get().file_list() {
+                let path = files
+                    .into_iter()
+                    .find(|p| {
+                        p.extension().and_then(|s| s.to_str()).is_some_and(|s| {
+                            ["jpg", "jpeg", "png"]
+                                .iter()
+                                .any(|ext| s.eq_ignore_ascii_case(ext))
+                        })
+                    })
+                    .context("Copy a JPEG or PNG file.")?;
+                return open(Input::File(path), dir);
+            }
+            let clip = clipboard.get_image()?.to_owned_img();
             let (w, h) = (u32::try_from(clip.width)?, u32::try_from(clip.height)?);
             check_size([w, h])?;
             let mut digest = Sha256::new();
@@ -531,6 +548,25 @@ pub fn export(
 }
 
 // Commit each request in one rename so a watcher never sees a partial path.
+pub fn watch_requests(
+    dir: &Path,
+    wake: impl Fn() + Send + 'static,
+) -> notify::Result<notify::RecommendedWatcher> {
+    use notify::Watcher;
+    let mut watcher = notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
+        if let Ok(event) = result
+            && event
+                .paths
+                .iter()
+                .any(|p| p.extension().is_some_and(|s| s == "open-request"))
+        {
+            wake();
+        }
+    })?;
+    watcher.watch(dir, notify::RecursiveMode::NonRecursive)?;
+    Ok(watcher)
+}
+
 pub fn activate(dir: &Path, path: Option<PathBuf>) -> Result<()> {
     let path = path.map(std::path::absolute).transpose()?;
     let mut temp = tempfile::NamedTempFile::new_in(dir)?;

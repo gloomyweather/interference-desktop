@@ -1,8 +1,8 @@
 # Interference
 
-Interference is an offline photo editor for Windows 11 and Linux. Combine exposure and color adjustments with dithering, pixel sorting, character art, and display emulation. The native Rust app processes images on your device.
+Interference is an offline photo editor for Windows 11, macOS on Apple silicon and Linux. Combine exposure and color adjustments with dithering, pixel sorting, character art, and display emulation. The native Rust app processes images on your device.
 
-**[Download 0.2.0](https://github.com/gloomyweather/interference-desktop/releases/tag/v0.2.0)** · [Try the effects](https://interference-ex3.pages.dev/) · [Build from source](#build-from-source) · [Examples](#examples)
+**[Windows and Linux 0.2.0](https://github.com/gloomyweather/interference-desktop/releases/tag/v0.2.0)** · [Try the effects](https://interference-ex3.pages.dev/) · [Build from source](#build-from-source) · [Examples](#examples)
 
 ![Interference on Windows with a mountain landscape, histogram, and tone controls](examples/workspace.png)
 
@@ -10,12 +10,15 @@ Interference is an offline photo editor for Windows 11 and Linux. Combine exposu
 
 | Platform | Download | How to start |
 | --- | --- | --- |
+| macOS 11+ arm64 | [DMG](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0-macos/Interference-0.2.0-arm64.dmg) | Drag Interference into Applications, eject the image and open the app. |
 | Windows 11 x64 | [Installer](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference-Setup-0.2.0-x64.exe) | Run the installer for your account, then open Interference from Start. |
 | Windows 11 x64 | [Standalone EXE](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference.exe) | Run the executable directly. |
 | Debian or Ubuntu amd64 | [DEB](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/interference_0.2.0_amd64.deb) | Run `sudo apt install ./interference_0.2.0_amd64.deb` in the download folder. |
 | Linux x86_64 | [AppImage](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/Interference-0.2.0-x86_64.AppImage) | Run `chmod +x Interference-0.2.0-x86_64.AppImage`, then `./Interference-0.2.0-x86_64.AppImage`. |
 
-The packages are **unsigned**. Windows may display an unknown publisher warning. Check your download against [SHA256SUMS.txt](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/SHA256SUMS.txt) with `sha256sum` on Linux or PowerShell on Windows.
+The Mac package is signed ad hoc without Developer ID or notarization. Gatekeeper may block it. Check the [Mac checksum](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0-macos/Interference-0.2.0-arm64.dmg.sha256) with `shasum -a 256 -c Interference-0.2.0-arm64.dmg.sha256`.
+
+Windows and Linux packages are **unsigned**. Windows may display an unknown publisher warning. Check your download against [SHA256SUMS.txt](https://github.com/gloomyweather/interference-desktop/releases/download/v0.2.0/SHA256SUMS.txt) with `sha256sum` on Linux or PowerShell on Windows.
 
 ```powershell
 Get-FileHash .\Interference-Setup-0.2.0-x64.exe -Algorithm SHA256
@@ -31,7 +34,7 @@ Import skips existing documents and presets with the same name. Keep the old pro
 
 ## Editing a photo
 
-Open a JPEG or PNG with **Ctrl+O**, drop it onto the editor, or paste it with **Ctrl+V**. Hold **Before / After** to compare the preview with the original.
+On macOS use Command in place of Control. Open a JPEG or PNG with **Ctrl+O**, drop it onto the editor, or paste it with **Ctrl+V**. Hold **Before / After** to compare the preview with the original.
 
 | Tool | What you can do |
 | --- | --- |
@@ -50,7 +53,7 @@ Press **Ctrl+E** to open **Export**.
 - **Save** stores the edit settings locally. Keep the original file and reopen it in the same profile to continue editing. The editor matches the file by its contents.
 - **Save as Copy** writes a new image at the selected dimensions. PNG preserves transparency. JPEG uses a white background and offers adjustable quality.
 
-Desktop and browser profiles are separate. The native profile lives in `%LOCALAPPDATA%\Interference\InterferenceNative\data` on Windows and `$XDG_DATA_HOME/interferencenative` (usually `~/.local/share/interferencenative`) on Linux. Uninstalling the app keeps this profile.
+Desktop and browser profiles are separate. The native profile lives in `%LOCALAPPDATA%\Interference\InterferenceNative\data` on Windows and `$XDG_DATA_HOME/interferencenative` (usually `~/.local/share/interferencenative`) on Linux. On macOS it lives in `~/Library/Application Support/Interference.InterferenceNative`. Uninstalling the app keeps this profile.
 
 ## Examples
 
@@ -66,7 +69,7 @@ Desktop and browser profiles are separate. The native profile lives in `%LOCALAP
 
 ## Build from source
 
-Use stable Rust with edition 2024 support, tested with Rust 1.101.0. On Windows install the MSVC build tools and Windows SDK. On Linux install a C toolchain, pkg-config and libxkbcommon development headers.
+Use stable Rust with edition 2024 support, tested with Rust 1.101.0. On Apple silicon install Xcode Command Line Tools and native Rust (tested with 1.100.1). On Windows install the MSVC build tools and Windows SDK. On Linux install a C toolchain, pkg-config and libxkbcommon development headers.
 
 ```sh
 cargo run --manifest-path native/Cargo.toml --release --locked
@@ -79,6 +82,7 @@ The desktop application is built from [native/](native/). The older Electron fil
 | --- | --- |
 | `npm run build` | Type-check and build the browser editor in `dist/`. |
 | `.\native\packaging\windows.ps1` | Build the Windows executable and installer with NSIS 3. |
+| `bash native/packaging/macos.sh` | Build and verify the arm64 app and DMG on macOS. |
 | `bash native/packaging/linux.sh` | Build DEB and AppImage with GCC, binutils, curl, dpkg-deb, desktop-file-utils and squashfs-tools with zstd. |
 
 ### Tests

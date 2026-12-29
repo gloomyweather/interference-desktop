@@ -184,7 +184,7 @@ test('Static interface text cannot be selected, while editable fields retain nat
 
   await button(page, 'Reset Shadows').click({ modifiers: ['Shift'] })
   assert.equal(await selectedText(), '')
-  await page.keyboard.press('Control+a')
+  await page.keyboard.press('ControlOrMeta+a')
   assert.equal(await selectedText(), '')
 
   await page.evaluate(() => {
@@ -197,12 +197,12 @@ test('Static interface text cannot be selected, while editable fields retain nat
     workspace.append(input, editable)
   })
   const input = page.locator('input:not([type=file])')
-  await input.press('Control+a')
+  await input.press('ControlOrMeta+a')
   assert.equal(await input.evaluate(field => {
     const input = field as HTMLInputElement
     return input.value.slice(input.selectionStart!, input.selectionEnd!)
   }), 'Editable input')
-  await page.locator('[contenteditable]').press('Control+a')
+  await page.locator('[contenteditable]').press('ControlOrMeta+a')
   assert.equal(await selectedText(), 'Editable text')
 })
 

@@ -131,26 +131,15 @@ pub struct Editor {
 }
 impl Editor {
     pub fn new(ctx: &Context, dir: PathBuf) -> Self {
-        use notify::Watcher;
+        #[cfg(target_os = "macos")]
+        crate::macos::install(ctx);
         let (send, receive) = mpsc::channel();
         let session = send.clone();
         let wake = ctx.clone();
-        let activation =
-            notify::recommended_watcher(move |result: notify::Result<notify::Event>| {
-                if let Ok(event) = result
-                    && event
-                        .paths
-                        .iter()
-                        .any(|p| p.extension().is_some_and(|s| s == "open-request"))
-                {
-                    let _ = session.send(Event::Activate);
-                    wake.request_repaint();
-                }
-            })
-            .and_then(|mut watcher| {
-                watcher.watch(&dir, notify::RecursiveMode::NonRecursive)?;
-                Ok(watcher)
-            });
+        let activation = files::watch_requests(&dir, move || {
+            let _ = session.send(Event::Activate);
+            wake.request_repaint();
+        });
         if activation.is_err() {
             files::log(&dir, "activation_unavailable");
         }
@@ -583,7 +572,7 @@ impl Editor {
                     self.plain_v_down = *pressed;
                 }
             }
-            paste && i.focused
+            paste && i.focused && !cfg!(target_os = "macos")
         });
         if self.importing || self.output.is_some() || self.panels.dialog.is_some() {
             return;
@@ -1399,7 +1388,7 @@ impl Editor {
                             1 => &["Paste image", "Undo     Ctrl+Z", "Redo     Ctrl+Shift+Z"],
                             _ => &["Toggle Full Screen     F11", "Minimize"],
                         };
-                        for (i, name) in items.iter().enumerate() {
+                        for (i, &name) in items.iter().enumerate() {
                             let enabled = match (tab, i) {
                                 (0, 1 | 2) => {
                                     self.photo.is_some()
@@ -1410,7 +1399,9 @@ impl Editor {
                                 (1, 2) => !self.history.future.is_empty(),
                                 _ => true,
                             };
-                            let item = ui.add_enabled(enabled, Button::new(*name).frame(false));
+                            #[cfg(target_os = "macos")]
+                            let name = name.replace("Ctrl+Shift+", "⇧⌘").replace("Ctrl+", "⌘");
+                            let item = ui.add_enabled(enabled, Button::new(name).frame(false));
                             if enabled && focus_menu {
                                 item.request_focus();
                                 focus_menu = false;
@@ -1443,6 +1434,29 @@ impl Editor {
     }
 }
 impl eframe::App for Editor {
+    #[cfg(target_os = "macos")]
+    fn raw_input_hook(&mut self, ctx: &Context, input: &mut RawInput) {
+        for action in crate::macos::pending() {
+            match action {
+                crate::macos::Action::Open(path) => {
+                    self.open(Input::File(path));
+                    ctx.send_viewport_cmd(ViewportCommand::Minimized(false));
+                    ctx.send_viewport_cmd(ViewportCommand::Focus);
+                }
+                crate::macos::Action::Command('v')
+                    if !ctx
+                        .memory(|m| m.focused())
+                        .is_some_and(|id| TextEdit::load_state(ctx, id).is_some()) =>
+                {
+                    if !self.modal_open && !self.importing {
+                        self.open(Input::Clipboard);
+                    }
+                }
+                crate::macos::Action::Command(key) => crate::macos::command(key, input),
+            }
+        }
+    }
+
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         ctx.accesskit_node_builder(accesskit_root_id(), |node| node.set_label("Interference"));
         let pointer = ctx.input(|i| i.pointer.any_pressed());
